@@ -3,7 +3,7 @@ import inspect
 import colorsys
 import tempfile
 import tkinter as tk
-from tkinter import filedialog, ttk
+from tkinter import filedialog
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageTk
 
@@ -148,7 +148,6 @@ class UngDung:
         self.tt = CSDL.doc_thuoc_tinh()
         self.khac_biet = [k for k in range(7) if self.tt[k]["vai_tro"] == "khac_biet"]
         self.trung_binh = X_csdl.mean(axis=0)
-        cua_so.option_add("*TCombobox*Listbox.font", F_CHU)
         TXL.tim_diem_moc(np.zeros((64, 64), dtype=np.uint8))
         self.ket_qua = None
         self.loi = None
@@ -643,14 +642,21 @@ class UngDung:
 
         ngoai, t = self.the(trong)
         ngoai.pack(fill="x", padx=DEM, pady=(DEM, 0))
-        dong = tk.Frame(t, bg=THE)
-        dong.pack(fill="x")
-        self.chu(dong, "So ảnh truy vấn với:", font=F_TIEU_DE).pack(side="left")
-        hop = ttk.Combobox(dong, state="readonly", font=F_CHU, width=30,
-                           values=[f"#{h + 1}  {xh['ds_ma'][j]}   (S = {so(xh['S'][j])})" for h, j in enumerate(xh["top"])])
-        hop.current(self.chon)
-        hop.pack(side="left", padx=10)
-        hop.bind("<<ComboboxSelected>>", lambda e: self.chon_so_sanh(hop.current()))
+        self.chu(t, "Bấm vào một ảnh để so với ảnh truy vấn", font=F_TIEU_DE).pack(fill="x", pady=(0, 8))
+        day = tk.Frame(t, bg=THE)
+        day.pack(fill="x", pady=(0, 10))
+        for h, j in enumerate(xh["top"]):
+            nen = NEN_BEN if h == self.chon else NEN
+            day.columnconfigure(h, weight=1, uniform="chon")
+            o = tk.Frame(day, bg=nen, padx=8, pady=8, cursor="hand2")
+            o.grid(row=0, column=h, sticky="nsew", padx=(0 if h == 0 else 8, 0))
+            hinh = tk.Label(o, bg=nen, image=self.anh(CSDL.duong_dan_day_du(r["anh_top"][h]["duong_dan"]), 56, "so_sanh"))
+            hinh.pack(side="left", padx=(0, 8))
+            nhan = self.chu(o, f"#{h + 1}  {xh['ds_ma'][j]}\nS = {so(xh['S'][j])}", bg=nen,
+                            font=F_DAM if h == self.chon else F_CHU)
+            nhan.pack(side="left")
+            for w in (o, hinh, nhan):
+                w.bind("<Button-1>", lambda e, n=h: self.chon_so_sanh(n))
         hang_anh = tk.Frame(t, bg=THE)
         hang_anh.pack(fill="x", pady=(10, 0))
         for cot, h in enumerate([r["tep"], r["kq"]["rgb"],
